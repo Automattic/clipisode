@@ -761,7 +761,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			flex-direction: column;
 			justify-content: space-between;
 			color: #ffffff;
-			overflow: hidden;
+			overflow: auto;
 			/* isolation: isolate forces a fresh stacking context on
 			 * the root so its gradient background can't end up
 			 * painting over the absolutely-positioned video child.
@@ -773,6 +773,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		}
 		body.clipisode-flow .clipisode-intro-top,
 		body.clipisode-flow .clipisode-intro-bottom {
+			flex-shrink: 0;
 			position: relative;
 			z-index: 3;
 			width: 100% !important;
@@ -879,17 +880,20 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			opacity: 0;
 		}
 
-		/*
-		 * Intro typography — small bold uppercase host line above a big
-		 * topic title. Selectors are scoped to .clipisode-flow so normal
-		 * Heading/Paragraph blocks elsewhere on the WP site are unaffected.
-		 *
-		 * Every text descendant of .clipisode-intro-root gets a soft
-		 * drop-shadow (text-shadow) so copy stays legible whether the
-		 * background is the gradient fallback or a topic intro video.
-		 * The button link itself overrides text-shadow to none so the
-		 * dark "Record a reply" label on a white pill stays crisp.
-		 */
+		/* Without a video, the prompt and reply controls can share the
+		 * centre of the screen instead of framing a play button. */
+		body.clipisode-flow .clipisode-intro-root:not(:has(.clipisode-intro-video-wrap)) .clipisode-intro-top {
+			flex-grow: 1;
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			align-items: center;
+			text-align: center;
+		}
+		body.clipisode-flow .clipisode-intro-root:not(:has(.clipisode-intro-video-wrap)) .clipisode-intro-bottom {
+			flex-grow: 1;
+		}
+
 		body.clipisode-flow .clipisode-intro-root,
 		body.clipisode-flow .clipisode-intro-root p,
 		body.clipisode-flow .clipisode-intro-root h1,
@@ -901,26 +905,22 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			margin: 0 0 0.35em 0;
 			font-size: 16px;
 			font-weight: 400;
-			letter-spacing: 0.12em;
-			text-transform: none;
+			overflow-wrap: anywhere;
+			line-height: 1.5;
 			color: rgba(255, 255, 255, 1);
 		}
 		body.clipisode-flow .clipisode-intro-title,
 		body.clipisode-flow h1.clipisode-intro-title {
 			margin: 0;
 			color: #ffffff;
-			font-size: 34px;
+			font-size: clamp(26px, 7vw, 40px);
 			line-height: 1.15;
-			font-weight: 700;
+			letter-spacing: -0.02em;
+			max-width: 25ch;
+			text-wrap: balance;
+			overflow-wrap: anywhere;
 		}
 
-		/*
-		 * Record button. Compact pill, ~1/3 of the screen width, centred
-		 * inside the Buttons row. Tight 8px padding per design — the
-		 * button stays small enough not to dominate the bottom of the
-		 * frame. min-width: 33% lets longer button labels grow past a
-		 * third while keeping the floor.
-		 */
 		body.clipisode-flow .clipisode-intro-bottom .wp-block-buttons {
 			display: flex;
 			justify-content: center;
@@ -933,30 +933,32 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		}
 		body.clipisode-flow .clipisode-intro-bottom .wp-block-button__link {
 			display: inline-block;
-			min-width: 33%;
 			text-align: center;
-			padding: 8px 16px;
+			padding: 14px 24px;
 			border-radius: 8px;
-			font-weight: 700;
+			font-weight: 600;
 			font-size: 16px;
 			box-sizing: border-box;
-			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 		}
-		/* Record CTA fill — Clipisode blue (#3964b0) with white text.    */
-		/* The render_block magic-href rewrite turns the inner <a> into a */
-		/* <label for="clipisode-record-input">, so we style both         */
-		/* descendants here so the look is identical between the editor  */
-		/* (still <a>) and the public flow (now <label>).                 */
-		body.clipisode-flow .clipisode-intro-record .wp-block-button__link,
-		body.clipisode-flow .clipisode-intro-record label.wp-block-button__link {
-			background: #3964b0;
-			color: #ffffff;
+		body.clipisode-flow .clipisode-intro-record .wp-block-button__link {
+			background: #2271b1;
+			color: #fff;
 			text-shadow: none;
 			cursor: pointer;
-			-webkit-tap-highlight-color: transparent;
 		}
-		body.clipisode-flow .clipisode-intro-record label.wp-block-button__link:active {
-			background: #2f558e;
+		body.clipisode-flow .clipisode-intro-record .wp-block-button__link:is(:hover, :active) {
+			background: #135e96;
+		}
+		/* The native file controls are offscreen for iOS capture. Mirror
+		 * keyboard focus on their visible labels. */
+		#clipisode-record-input:not(:has(~ .is-active label[for="clipisode-record-input"])),
+		#clipisode-upload-input:not(:has(~ .is-active label[for="clipisode-upload-input"])) {
+			visibility: hidden;
+		}
+		#clipisode-record-input:focus-visible ~ .is-active label[for="clipisode-record-input"],
+		#clipisode-upload-input:focus-visible ~ .is-active label[for="clipisode-upload-input"] {
+			outline: 2px solid currentColor;
+			outline-offset: 4px;
 		}
 
 		/*
@@ -977,8 +979,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		}
 		body.clipisode-flow .clipisode-intro-upload a,
 		body.clipisode-flow .clipisode-intro-upload label[for] {
-			color: rgba(138, 181, 242, 1);
+			color: #b5dfff;
 			text-decoration: underline;
+			text-underline-offset: 3px;
 			cursor: pointer;
 			-webkit-tap-highlight-color: transparent;
 		}
@@ -992,8 +995,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			text-align: center;
 		}
 		body.clipisode-flow .clipisode-intro-terms a {
-			color: rgba(138, 181, 242, 1);
+			color: #b5dfff;
 			text-decoration: underline;
+			text-underline-offset: 3px;
 			cursor: pointer;
 		}
 
@@ -1053,8 +1057,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			line-height: 1.25;
 		}
 		.clipisode-terms-content a {
-			color: rgba(138, 181, 242, 1);
+			color: #135e96;
 			text-decoration: underline;
+			text-underline-offset: 3px;
 		}
 		.clipisode-terms-content h2.clipisode-terms-heading {
 			margin-top: 0;
@@ -1109,6 +1114,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		 * without needing margin reshuffles. ---------------------------- */
 		body.clipisode-flow .clipisode-flow-screen-name {
 			display: flex;
+			overflow: auto;
 			flex-direction: column;
 			justify-content: flex-start;
 			position: relative;
@@ -1143,9 +1149,14 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			flex-direction: column;
 			gap: 12px;
 			width: min(100%, var(--clipisode-mobile-content-max));
-			margin: 24px auto 0;
+			margin: clamp(24px, 8vh, 80px) auto 0;
+		}
+		body.clipisode-flow .clipisode-name-heading {
+			font-size: 26px;
+			letter-spacing: -0.02em;
 		}
 		body.clipisode-flow .clipisode-name-fileinfo {
+			overflow-wrap: anywhere;
 			margin: 0;
 			color: #111111;
 			font-size: 16px;
@@ -1196,8 +1207,8 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			transition: width 0.2s ease-out;
 		}
 		body.clipisode-flow .clipisode-name-progress-label {
-			margin: 0;
-			color: #111111;
+			margin: 0 0 12px;
+			color: #135e96;
 			font-size: 16px;
 			font-weight: 400;
 			line-height: 1.4;
@@ -1209,7 +1220,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			gap: 6px;
 			width: 100%;
 		}
-		body.clipisode-flow .clipisode-name-handle-field {
+		body.clipisode-flow .clipisode-name-handle-field:not([hidden]) {
 			display: flex;
 			flex-direction: column;
 			gap: 8px;
@@ -1247,8 +1258,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			line-height: 1.45;
 		}
 		body.clipisode-flow .clipisode-name-root a:not(.wp-block-button__link) {
-			color: rgba(138, 181, 242, 1);
+			color: #135e96;
 			text-decoration: underline;
+			text-underline-offset: 3px;
 		}
 		body.clipisode-flow .clipisode-name-progress-label[hidden] {
 			display: none !important;
@@ -1300,7 +1312,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			padding: 14px 16px;
 			border: 0;
 			border-radius: 8px;
-			background: #3964b0;
+			background: #2271b1;
 			color: #ffffff;
 			font-size: 17px;
 			font-weight: 700;
@@ -1317,9 +1329,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		}
 		body.clipisode-flow .clipisode-name-submit .wp-block-button__link.is-disabled,
 		body.clipisode-flow .clipisode-name-submit .wp-block-button__link[aria-disabled="true"] {
-			background: rgba(57, 100, 176, 0.5);
+			background: #e7eaf0;
+			color: #50575e;
 			cursor: not-allowed;
-			opacity: 0.7;
 		}
 		/* Pending pulse: applied via data-wp-class--is-pending while
 		 * the submit is queued behind an in-flight upload. Slow,
@@ -1328,7 +1340,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		 * to register. Pointer-events stays on so a re-tap is
 		 * idempotent, not blocked. */
 		body.clipisode-flow .clipisode-name-submit .wp-block-button__link.is-pending {
-			background: #3964b0;
+			background: #2271b1;
 			opacity: 1;
 			cursor: progress;
 			animation: clipisode-pending-pulse 1.6s ease-in-out infinite;
@@ -1355,86 +1367,48 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			display: none !important;
 		}
 
-		/* ----- Intro Desktop screen ------------------------------------
-		 * "Watch + scan" card layout matching the desktop reference
-		 * mockup: white viewport, centred white card, portrait video
-		 * on the left taking ~85vh, a vertical stack on the right
-		 * with logo / title / instruction / URL / QR-helper / QR.
-		 *
-		 * Authoring vs. injection.
-		 *   The editor markup defines a .clipisode-introd-card with
-		 *   .clipisode-introd-left + .clipisode-introd-right inside.
-		 *   Four pieces are author-controlled (real core blocks):
-		 *     - the logo (core/image, default icon.png, replaceable)
-		 *     - the heading and instructions paragraph
-		 *     - the QR-helper paragraph
-		 *     - the QR placeholder (core/image, replaced at render
-		 *       time with the live QR canvas mount; authors can
-		 *       resize / pad / border / move it via standard image
-		 *       block controls; lock prevents removal so the public
-		 *       flow always finds a target to inject into)
-		 *   One piece is PHP-injected into a templateLocked slot
-		 *   inside the right column:
-		 *     .clipisode-introd-url-slot    (the live invitation URL)
-		 *   The QR figure is matched by class
-		 *   (.clipisode-introd-qr-image) and its full markup —
-		 *   figure + inner <img> — is replaced with the QR mount.
-		 *   The left column is NOT templateLocked: authors may add
-		 *   their own blocks, and PHP appends the topic intro video
-		 *   below whatever they put there.
-		 *
-		 * Visual rules.
-		 *   - Card sized to fit a portrait video at 85vh, with the
-		 *     right column matching the video's height.
-		 *   - Light theme: dark text on white, no text-shadow.
-		 *   - Aspect-ratio 9/16 on the video slot keeps proportions
-		 *     stable even when the topic has no intro video yet.
-		 * ---------------------------------------------------------- */
-		body.clipisode-flow .clipisode-flow-screen-intro_desktop,
 		body.clipisode-flow .clipisode-flow-screen-intro-desktop {
-			overflow: auto; /* desktop is fine to scroll if window < layout. */
-			background: #ffffff;
+			overflow: auto;
+			background: #f6f7f7;
+			padding: clamp(12px, 3vw, 32px);
 		}
 		body.clipisode-flow .clipisode-introd-root {
-			position: absolute;
-			inset: 0;
 			min-height: 100%;
-			background: #ffffff;
-			color: #111827;
 			display: flex;
 			flex-direction: column;
 			justify-content: center;
 			align-items: center;
-			padding: 24px;
+			color: #1d2327;
 		}
 		body.clipisode-flow .clipisode-introd-card {
 			width: 100%;
-			max-width: 1080px;
-			background: #ffffff;
-			border-radius: 18px;
-			box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
-			display: flex !important;
-			flex-direction: row !important;
-			align-items: stretch !important;
-			justify-content: stretch !important;
-			flex-wrap: nowrap !important;
-			overflow: hidden;
-			padding: 24px !important;
-			gap: 24px !important;
+			max-width: 560px;
+			box-sizing: border-box;
+			background: #fff;
+			border: 1px solid #dcdcde;
+			border-radius: 16px;
+			box-shadow: 0 6px 24px rgba(29, 35, 39, 0.06);
+			flex-wrap: nowrap;
+			display: flex;
+			align-items: center;
+			padding: 16px !important;
+		}
+		body.clipisode-flow .clipisode-introd-card:has(> .clipisode-introd-left) {
+			max-width: 960px;
 		}
 		body.clipisode-flow .clipisode-introd-left {
 			flex: 0 0 auto;
-			width: clamp(280px, 38vw, 480px);
-			height: min(85vh, 854px);
-			position: relative;
-			background: #000000;
-			border-radius: 12px;
-			overflow: hidden;
+			align-self: center;
+			width: clamp(264px, 43vh, 396px);
+			max-width: 44%;
+			min-width: 0;
 		}
 		body.clipisode-flow .clipisode-introd-video-mount {
-			position: absolute;
-			inset: 0;
-			background: #000000;
+			position: relative;
+			aspect-ratio: 9 / 16;
+			border-radius: 10px;
+			overflow: hidden;
+			background: #1d2327;
 		}
 		body.clipisode-flow .clipisode-introd-video {
 			width: 100%;
@@ -1465,123 +1439,87 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		body.clipisode-flow .clipisode-introd-video-play:active {
 			transform: translate(-50%, -50%) scale(0.95);
 		}
-		body.clipisode-flow .clipisode-introd-video-fallback {
-			position: absolute;
-			inset: 0;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			color: rgba(255, 255, 255, 1);
-			font-size: 16px;
-			font-weight: 400;
-			padding: 16px;
-			text-align: center;
-		}
 		body.clipisode-flow .clipisode-introd-right {
 			flex: 1 1 auto;
 			min-width: 0;
-			display: flex !important;
-			flex-direction: column !important;
-			align-items: center !important;
-			justify-content: center !important;
+			max-width: 100%;
+			box-sizing: border-box;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
 			text-align: center;
-			gap: 12px !important;
-			padding: 24px !important;
+			overflow-wrap: anywhere;
+			gap: 14px;
 		}
-		/* Logo: real wp:image block in intro_desktop.html with        */
-		/* icon.png as the default. Sizing is set inline on the <img>  */
-		/* element (height:64px;width:auto) so the image preserves its */
-		/* natural aspect ratio when authors replace it with a wider   */
-		/* or narrower logo. We deliberately do NOT constrain the      */
-		/* container here — adding width/height rules would override   */
-		/* the inline style and squish replacement logos.              */
-		body.clipisode-flow .clipisode-introd-logo {
-			margin: 0;
+		body.clipisode-flow .clipisode-introd-right > * {
+			margin-block: 0;
+			max-width: 100%;
 		}
-		/* Heading + paragraph copy is authored in the editor. We just */
-		/* tighten typography and remove the dark-theme text-shadow.   */
+		body.clipisode-flow .clipisode-introd-right .clipisode-introd-host {
+			color: #135e96;
+			font-weight: 600;
+		}
+		body.clipisode-flow .clipisode-introd-host:empty,
+		body.clipisode-flow .clipisode-intro-host:empty {
+			display: none;
+		}
 		body.clipisode-flow .clipisode-introd-title {
-			margin: 0 !important;
-			font-size: clamp(22px, 2.4vw, 28px);
-			line-height: 1.25;
-			font-weight: 700;
-			color: #111827;
-			text-shadow: none;
+			font-size: clamp(24px, 3vw, 34px);
+			letter-spacing: -0.02em;
+			line-height: 1.15;
+			text-wrap: balance;
+			color: #1d2327;
 		}
-		body.clipisode-flow .clipisode-introd-instructions {
-			margin: 0 !important;
-			font-size: 16px;
-			font-weight: 400;
+		body.clipisode-flow .clipisode-introd-instructions,
+		body.clipisode-flow .clipisode-introd-qr-helper {
 			line-height: 1.5;
-			color: #4b5563;
-			max-width: 360px;
-			text-shadow: none;
-		}
-		body.clipisode-flow .clipisode-introd-instructions strong {
-			color: #111827;
+			color: #50575e;
+			text-wrap: balance;
 		}
 		body.clipisode-flow .clipisode-introd-continue .wp-block-button__link {
-			background: #1d4ed8;
-			color: #ffffff;
+			display: inline-block;
+			margin-block: 6px;
+			padding: 13px 24px;
+			background: #2271b1;
+			border-radius: 6px;
+			color: #fff;
+			font-size: 16px;
+			font-weight: 600;
+			line-height: 1.4;
 			text-decoration: none;
 		}
-		/* URL slot. PHP fills with the bare host+path of the invite   */
-		/* link in a bold, click-to-select-friendly chunk of text.     */
-		body.clipisode-flow .clipisode-introd-url-slot {
-			margin: 4px 0 !important;
+		body.clipisode-flow .clipisode-introd-continue .wp-block-button__link:hover {
+			background: #135e96;
 		}
 		body.clipisode-flow .clipisode-introd-url {
-			display: inline-block;
-			font-size: 16px;
-			font-weight: 400;
-			color: rgba(138, 181, 242, 1);
-			text-decoration: none;
-			padding: 4px 0;
-			letter-spacing: 0.01em;
-			word-break: break-all;
+			font-size: 14px;
+			color: #135e96;
+			text-underline-offset: 3px;
+			user-select: all;
 		}
 		body.clipisode-flow .clipisode-introd-qr-helper {
-			margin: 0 !important;
-			font-size: 16px;
-			font-weight: 400;
-			line-height: 1.4;
-			color: #4b5563;
-			max-width: 320px;
-			text-shadow: none;
+			border-top: 1px solid #dcdcde;
+			width: 100%;
+			padding-top: 20px;
 		}
-		/* QR mount. The desktop intro screen seeds a core/image block
-		 * (.clipisode-introd-qr-image) in the editor as a placeholder
-		 * authors can resize / pad / border / move; the renderer
-		 * replaces that figure with this <div> at request time. The
-		 * dimensions are pinned so layout doesn't reflow when the
-		 * canvas hydrates. */
 		body.clipisode-flow .clipisode-introd-qr {
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			width: 180px;
-			height: 180px;
-			margin: 12px auto 0;
-			background: #ffffff;
-			border-radius: 12px;
+			width: 148px;
+			height: 148px;
+			background: #fff;
+			border: 1px solid #dcdcde;
+			border-radius: 8px;
 			padding: 8px;
 			box-sizing: border-box;
-			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 		}
-		/* The bundled qrcode.js drops a <canvas data-clipisode-qr> in
-		 * here on hydration. Sizing the canvas explicitly keeps it from
-		 * blowing past the 164px (180 - 2*8 padding) inner area on
-		 * displays where the library returns a larger native size. */
 		body.clipisode-flow .clipisode-introd-qr canvas[data-clipisode-qr] {
 			display: block;
-			width: 100%;
-			height: 100%;
 			max-width: 100%;
 			max-height: 100%;
 		}
-		/* Visible only when JS hasn't filled the slot yet. We hide it
-		 * the moment a canvas appears so authors don't see a flash of
-		 * helper text behind the QR. */
 		body.clipisode-flow .clipisode-introd-qr-fallback {
 			font-size: 16px;
 			font-weight: 400;
@@ -1593,18 +1531,18 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		body.clipisode-flow .clipisode-introd-qr:has(canvas[data-clipisode-qr]) .clipisode-introd-qr-fallback {
 			display: none;
 		}
-		@media (max-width: 880px) {
+		@media (max-width: 760px) {
 			body.clipisode-flow .clipisode-introd-card {
-				flex-direction: column !important;
-				padding: 16px !important;
+				flex-direction: column;
 			}
 			body.clipisode-flow .clipisode-introd-left {
-				width: min(100%, 360px);
-				height: auto;
-				aspect-ratio: 9 / 16;
-				margin: 0 auto;
+				width: min(100%, 32vh);
+				max-width: none;
 			}
+		}
+		@media (max-width: 760px), (max-height: 760px) {
 			body.clipisode-flow .clipisode-introd-right {
+				gap: 10px;
 				padding: 16px !important;
 			}
 		}
@@ -1646,8 +1584,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		}
 		body.clipisode-flow .clipisode-warning-root a:not(.wp-block-button__link),
 		body.clipisode-flow .clipisode-closed-root a:not(.wp-block-button__link) {
-			color: rgba(138, 181, 242, 1);
+			color: #135e96;
 			text-decoration: underline;
+			text-underline-offset: 3px;
 		}
 		body.clipisode-flow .clipisode-warning-root .wp-block-buttons,
 		body.clipisode-flow .clipisode-closed-root .wp-block-buttons {
@@ -1674,13 +1613,13 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		}
 		body.clipisode-flow .clipisode-warning-root .is-style-fill .wp-block-button__link,
 		body.clipisode-flow .clipisode-closed-root .is-style-fill .wp-block-button__link {
-			background: #3964b0;
+			background: #2271b1;
 			color: #ffffff;
 			border: 0;
 		}
 		body.clipisode-flow .clipisode-warning-root .is-style-outline .wp-block-button__link,
 		body.clipisode-flow .clipisode-closed-root .is-style-outline .wp-block-button__link {
-			background: #3964b0;
+			background: #2271b1;
 			color: #ffffff;
 			border: 0;
 		}
@@ -1743,7 +1682,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			padding: 14px 16px;
 			border: 0;
 			border-radius: 8px;
-			background: #3964b0;
+			background: #2271b1;
 			color: #ffffff;
 			font-size: 17px;
 			font-weight: 700;
@@ -1768,8 +1707,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 		}
 		body.clipisode-flow .clipisode-email-skip a,
 		body.clipisode-flow .clipisode-email-root a:not(.wp-block-button__link) {
-			color: rgba(138, 181, 242, 1);
+			color: #135e96;
 			text-decoration: underline;
+			text-underline-offset: 3px;
 		}
 
 		/* ----- Success screen -------------------------------------------
@@ -1815,7 +1755,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			padding: 14px 16px;
 			border: 0;
 			border-radius: 8px;
-			background: #3964b0;
+			background: #2271b1;
 			color: #ffffff;
 			font-size: 17px;
 			font-weight: 700;
@@ -1830,8 +1770,9 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 			background: #2c4f8c;
 		}
 		body.clipisode-flow .clipisode-success-root a:not(.wp-block-button__link) {
-			color: rgba(138, 181, 242, 1);
+			color: #135e96;
 			text-decoration: underline;
+			text-underline-offset: 3px;
 		}
 	</style>
 	<?php wp_head(); ?>
@@ -1950,25 +1891,6 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 				. '</span>'
 				. '</div>';
 
-			if ( $intro_video_url !== '' ) {
-				$video_html = '<div class="clipisode-introd-video-mount">'
-					. '<video class="clipisode-introd-video" '
-					. 'playsinline webkit-playsinline preload="metadata" '
-					. 'disableremoteplayback>'
-					. '<source src="' . esc_url( $intro_video_url )
-					. '" type="video/mp4">'
-					. '</video>'
-					. '<button type="button" class="clipisode-introd-video-play" '
-					. 'aria-label="' . esc_attr__( 'Play intro video', 'clipisode' ) . '">'
-					. $play_svg
-					. '</button>'
-					. '</div>';
-			} else {
-				$video_html = '<div class="clipisode-introd-video-fallback">'
-					. esc_html__( 'No intro video for this topic.', 'clipisode' )
-					. '</div>';
-			}
-
 			// Strip editor-only "slot filler" spacers before slot
 			// injection. The starter HTML embeds an invisible
 			// core/spacer (height:0) inside each slot Group so
@@ -2038,24 +1960,27 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 				1
 			);
 
-			// Left column is NOT templateLocked: authors may add their own
-			// blocks (a caption, an extra heading, etc.) into it. We
-			// APPEND the topic intro video markup just before the closing
-			// </div> of the left column, so author-added blocks render
-			// above and the video renders below.
-			//
-			// Walking matched <div> pairs by hand because nested Groups
-			// inside the left column are valid (the Group's templateLock
-			// is "all" only on the URL/QR slots; the left column allows
-			// arbitrary children). Start at the opening tag of the slot,
-			// then scan forward incrementing depth on every <div and
-			// decrementing on every </div>; the </div> that brings depth
-			// back to 0 is the slot's own closing tag.
-			$slot_class = 'clipisode-introd-left';
-			$open_re    = '#<div[^>]*class="[^"]*\b'
-				. preg_quote( $slot_class, '#' )
-				. '\b[^"]*"[^>]*>#';
-			if ( preg_match( $open_re, $rendered_content, $m, PREG_OFFSET_CAPTURE ) ) {
+			// Authors can add their own blocks to the video column. Only omit
+			// it when the stripped spacer was its entire content.
+			$video_column = '<div[^>]*class="[^"]*\bclipisode-introd-left\b[^"]*"[^>]*>';
+			if ( $intro_video_url === '' ) {
+				$rendered_content = preg_replace( '#' . $video_column . '\s*</div>#', '', $rendered_content, 1 );
+			} elseif ( preg_match( '#' . $video_column . '#', $rendered_content, $m, PREG_OFFSET_CAPTURE ) ) {
+				$video_html = '<div class="clipisode-introd-video-mount">'
+					. '<video class="clipisode-introd-video" '
+					. 'playsinline webkit-playsinline preload="metadata" '
+					. 'disableremoteplayback>'
+					. '<source src="' . esc_url( $intro_video_url )
+					. '" type="video/mp4">'
+					. '</video>'
+					. '<button type="button" class="clipisode-introd-video-play" '
+					. 'aria-label="' . esc_attr__( 'Play intro video', 'clipisode' ) . '">'
+					. $play_svg
+					. '</button>'
+					. '</div>';
+
+				// Author blocks may contain nested groups. Append the player
+				// before the closing tag at the same depth as the column.
 				$start = $m[0][1] + strlen( $m[0][0] );
 				$len   = strlen( $rendered_content );
 				$depth = 1;
@@ -2144,6 +2069,7 @@ $close_svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width=
 				. $name_progress_style_attr
 				. ' data-wp-bind--hidden="!state.showProgress"'
 				. ' role="progressbar"'
+				. ' data-wp-bind--aria-valuenow="state.uploadPercent"'
 				. ' aria-label="' . esc_attr__( 'Upload progress', 'clipisode' ) . '">'
 				. '<div class="clipisode-name-progress-bar"'
 				. ' data-wp-style--width="state.uploadPercentCss"></div>'

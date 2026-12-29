@@ -339,8 +339,8 @@ export default function CompositionExport( {
 		<section className="clipisode-section" aria-label="MP4 export">
 			<h2>MP4 export</h2>
 			<p>
-				Render the saved preview as an MP4. You can keep editing while
-				it renders; save those changes after the render finishes.
+				Export your saved preview as an MP4. You can keep editing during
+				export and save your changes when it finishes.
 			</p>
 			<Button
 				variant="primary"
@@ -425,7 +425,7 @@ export default function CompositionExport( {
 				</Notice>
 			) }
 			{ browserVideo && ! browserBusy && (
-				<p>
+				<p className="clipisode-actions">
 					<a
 						className="components-button is-secondary"
 						href={ browserUrl }

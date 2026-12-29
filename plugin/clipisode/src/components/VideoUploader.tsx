@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from '@wordpress/element';
 import { Button, Spinner } from '@wordpress/components';
+import { Icon, cloudUpload } from '@wordpress/icons';
 import apiFetch from '@wordpress/api-fetch';
 import type { VideoValue, MediaItem } from '../types';
 
@@ -15,6 +16,7 @@ const MAX_SIZE = 80 * 1024 * 1024;
 interface VideoUploaderProps {
 	value: VideoValue | null;
 	onChange: ( value: VideoValue | null ) => void;
+	onBusyChange: ( busy: boolean ) => void;
 	videoRef?: React.RefObject< HTMLVideoElement >;
 }
 
@@ -147,12 +149,19 @@ function deleteAttachment( id: number ): void {
 	} ).catch( () => {} );
 }
 
-type Mode = 'none' | 'upload' | 'url' | 'existing';
+const modes = [
+	{ id: 'none', label: 'None' },
+	{ id: 'upload', label: 'Upload file' },
+	{ id: 'url', label: 'Import URL' },
+	{ id: 'existing', label: 'Use existing' },
+] as const;
+type Mode = ( typeof modes )[ number ][ 'id' ];
 
 export default function VideoUploader( {
 	value,
 	onChange,
 	videoRef,
+	onBusyChange,
 }: VideoUploaderProps ) {
 	const [ mode, setMode ] = useState< Mode | null >( value ? null : 'none' );
 	const [ url, setUrl ] = useState( '' );
@@ -314,7 +323,8 @@ export default function VideoUploader( {
 		onChange( null );
 	}, [ value, onChange ] );
 
-	const handleModeChange = ( newMode: Mode | null ) => {
+	const handleModeChange = ( newMode: Mode ) => {
+		setError( null );
 		if ( value ) {
 			handleRemove();
 		}
@@ -327,53 +337,33 @@ export default function VideoUploader( {
 
 	const busy = uploading || importing;
 
+	useEffect( () => {
+		onBusyChange( busy );
+	}, [ busy, onBusyChange ] );
+
 	return (
-		<div className="clipisode-video-uploader">
-			<label className="components-base-control__label">
-				Intro Video
-			</label>
+		<fieldset className="clipisode-video-uploader">
+			<legend className="components-base-control__label">
+				Intro video
+			</legend>
 
 			<div className="clipisode-video-mode-toggle">
-				<label>
-					<input
-						type="radio"
-						name="clipisode-video-mode"
-						checked={ mode === 'none' }
-						onChange={ () => handleModeChange( 'none' ) }
-						disabled={ busy }
-					/>
-					No Video
-				</label>
-				<label>
-					<input
-						type="radio"
-						name="clipisode-video-mode"
-						checked={ mode === 'upload' }
-						onChange={ () => handleModeChange( 'upload' ) }
-						disabled={ busy }
-					/>
-					Upload File
-				</label>
-				<label>
-					<input
-						type="radio"
-						name="clipisode-video-mode"
-						checked={ mode === 'url' }
-						onChange={ () => handleModeChange( 'url' ) }
-						disabled={ busy }
-					/>
-					Import from URL
-				</label>
-				<label>
-					<input
-						type="radio"
-						name="clipisode-video-mode"
-						checked={ mode === 'existing' }
-						onChange={ () => handleModeChange( 'existing' ) }
-						disabled={ busy }
-					/>
-					Use Existing Media
-				</label>
+				{ modes.map( ( option ) => (
+					<label
+						key={ option.id }
+						htmlFor={ `clipisode-video-${ option.id }` }
+					>
+						<input
+							id={ `clipisode-video-${ option.id }` }
+							type="radio"
+							name="clipisode-video-mode"
+							checked={ mode === option.id }
+							onChange={ () => handleModeChange( option.id ) }
+							disabled={ busy }
+						/>
+						{ option.label }
+					</label>
+				) ) }
 			</div>
 
 			{ value && (
@@ -391,54 +381,40 @@ export default function VideoUploader( {
 
 			{ ! value && mode === 'upload' && (
 				<>
-					<div
+					<button
+						type="button"
 						className={ `clipisode-video-dropzone${
 							dragOver ? ' drag-over' : ''
-						}${ busy ? ' busy' : '' }` }
-						onClick={ () =>
-							! busy && fileInputRef.current?.click()
-						}
+						}` }
+						disabled={ busy }
+						onClick={ () => fileInputRef.current?.click() }
 						onDrop={ handleDrop }
 						onDragOver={ handleDragOver }
 						onDragLeave={ handleDragLeave }
 					>
 						{ uploading ? (
-							<div className="clipisode-video-progress">
+							<span className="clipisode-video-progress">
 								<Spinner />
-								<span>Uploading&hellip; { progress }%</span>
-								<div className="clipisode-progress-bar">
-									<div
-										className="clipisode-progress-fill"
-										style={ { width: `${ progress }%` } }
-									/>
-								</div>
-							</div>
+								<span>Uploading… { progress }%</span>
+								<progress
+									value={ progress }
+									max={ 100 }
+									aria-label="Video upload"
+								/>
+							</span>
 						) : (
 							<>
-								<div className="clipisode-dropzone-icon">
-									<svg
-										width="36"
-										height="36"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="#8c8f94"
-										strokeWidth="1.5"
-									>
-										<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-										<polyline points="17 8 12 3 7 8" />
-										<line x1="12" y1="3" x2="12" y2="15" />
-									</svg>
-								</div>
-								<div className="clipisode-dropzone-text">
-									Drag &amp; drop a video or click to browse
-								</div>
-								<div className="clipisode-dropzone-hint">
-									MP4, MOV, WebM, M4V &mdash; max 80 MB
-									&mdash; portrait only
-								</div>
+								<Icon icon={ cloudUpload } size={ 36 } />
+								<span className="clipisode-dropzone-text">
+									Drop a video or browse files
+								</span>
+								<span className="clipisode-dropzone-hint">
+									Portrait with audio · MP4, MOV, WebM or M4V
+									· Up to 80 MB
+								</span>
 							</>
 						) }
-					</div>
+					</button>
 					<input
 						ref={ fileInputRef }
 						type="file"
@@ -453,6 +429,7 @@ export default function VideoUploader( {
 				<div className="clipisode-video-url-input">
 					<input
 						type="url"
+						aria-label="Video URL"
 						placeholder="https://example.com/video.mp4"
 						value={ url }
 						onChange={ ( e ) => setUrl( e.target.value ) }
@@ -470,16 +447,17 @@ export default function VideoUploader( {
 				</div>
 			) }
 
+			{ ! value && mode === 'existing' && loadingMedia && (
+				<div className="clipisode-spinner-wrap">
+					<Spinner />
+				</div>
+			) }
 			{ ! value &&
 				mode === 'existing' &&
-				( loadingMedia ? (
-					<div className="clipisode-spinner-wrap">
-						<Spinner />
-					</div>
-				) : existingMedia.length === 0 ? (
+				! loadingMedia &&
+				( existingMedia.length === 0 ? (
 					<div className="clipisode-media-picker-empty">
-						No existing videos found. Upload assets on the{ ' ' }
-						<a href="admin.php?page=clipisode-media">Media page</a>.
+						No videos yet. Choose Upload file to add one.
 					</div>
 				) : (
 					<div className="clipisode-media-picker-grid">
@@ -508,6 +486,6 @@ export default function VideoUploader( {
 						) ) }
 					</div>
 				) ) }
-		</div>
+		</fieldset>
 	);
 }

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from '@wordpress/element';
-import { Modal, Button, TextControl } from '@wordpress/components';
+import { Modal, Button, TextControl, Notice } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
 import type { Reply } from '../types';
 
@@ -16,6 +16,7 @@ export default function ReplyModal( {
 }: ReplyModalProps ) {
 	const [ tag, setTag ] = useState< string >( reply.tag || '' );
 	const [ saving, setSaving ] = useState< boolean >( false );
+	const [ error, setError ] = useState( false );
 	const videoRef = useRef< HTMLVideoElement >( null );
 
 	useEffect( () => {
@@ -24,12 +25,14 @@ export default function ReplyModal( {
 
 	const updateStatus = ( status: string ) => {
 		setSaving( true );
+		setError( false );
 		apiFetch( {
 			path: `/clipisode/v1/replies/${ reply.id }`,
 			method: 'PUT',
 			data: { status, tag },
 		} )
 			.then( onUpdated )
+			.catch( () => setError( true ) )
 			.finally( () => setSaving( false ) );
 	};
 
@@ -102,15 +105,16 @@ export default function ReplyModal( {
 						__next40pxDefaultSize
 					/>
 
+					{ error && (
+						<Notice status="error" isDismissible={ false }>
+							Couldn’t update this reply. Please try again.
+						</Notice>
+					) }
 					<div className="clipisode-modal-actions">
 						<Button
 							variant="primary"
 							onClick={ () => updateStatus( 'approved' ) }
 							disabled={ saving }
-							style={ {
-								background: '#00a32a',
-								borderColor: '#00a32a',
-							} }
 						>
 							Approve
 						</Button>
@@ -119,7 +123,7 @@ export default function ReplyModal( {
 							onClick={ () => updateStatus( 'on_hold' ) }
 							disabled={ saving }
 						>
-							On Hold
+							On hold
 						</Button>
 						<Button
 							isDestructive

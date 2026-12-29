@@ -82,17 +82,29 @@ export default function App() {
 
 	// Topics routing.
 	if ( route === 'new' ) {
-		return <TopicForm navigate={ navigate } />;
+		return <TopicForm key={ route } navigate={ navigate } />;
 	}
 
 	const editMatch = route.match( /^(\d+)\/edit$/ );
 	if ( editMatch ) {
-		return <TopicForm id={ editMatch[ 1 ] } navigate={ navigate } />;
+		return (
+			<TopicForm
+				key={ route }
+				id={ editMatch[ 1 ] }
+				navigate={ navigate }
+			/>
+		);
 	}
 
 	const detailMatch = route.match( /^(\d+)$/ );
 	if ( detailMatch ) {
-		return <TopicDetail id={ detailMatch[ 1 ] } navigate={ navigate } />;
+		return (
+			<TopicDetail
+				key={ route }
+				id={ detailMatch[ 1 ] }
+				navigate={ navigate }
+			/>
+		);
 	}
 
 	return <TopicList navigate={ navigate } />;

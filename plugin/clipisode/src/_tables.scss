@@ -1,0 +1,127 @@
+#clipisode-root .clipisode-all-replies th:first-child {
+	width: 32px;
+
+	span {
+		display: none;
+	}
+}
+
+@media (max-width: 700px) {
+
+	#clipisode-root .clipisode-table-wrap table.clipisode-table {
+		display: block;
+
+		thead {
+			position: absolute;
+			clip-path: inset(50%);
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+		}
+
+		tbody {
+			display: block;
+		}
+
+		tbody tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			padding: 16px;
+			gap: 12px 18px;
+		}
+
+		tr + tr {
+			border-top: 1px solid var(--clipisode-border);
+		}
+
+		td {
+			padding: 0;
+			border: 0;
+			min-width: 0;
+			max-width: 100%;
+			overflow-wrap: anywhere;
+
+			&:empty {
+				display: none;
+			}
+		}
+
+		td[data-label]::before {
+			content: attr(data-label);
+			display: block;
+			font-size: 12px;
+			color: var(--clipisode-muted);
+			margin-bottom: 4px;
+		}
+
+		td[data-label="Topic"],
+		td[data-label="Used by"] {
+			flex-basis: 100%;
+		}
+
+		.components-button.is-link {
+			white-space: normal;
+			overflow-wrap: anywhere;
+			text-align: left;
+		}
+
+		&.clipisode-topics {
+
+			tr {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr) auto;
+				align-items: start;
+				gap: 16px 8px;
+			}
+
+			td:first-child {
+				grid-column: 1 / 4;
+				width: auto;
+			}
+
+			td:nth-child(5) {
+				grid-row: 1;
+				grid-column: 4;
+				text-align: right;
+			}
+		}
+
+		tbody tr:hover {
+			background: #f6f8fc;
+		}
+
+
+
+		&.clipisode-all-replies {
+
+			thead {
+				position: static;
+				clip-path: none;
+				display: block;
+				width: auto;
+				height: auto;
+			}
+
+			th + th {
+				display: none;
+			}
+
+			thead tr,
+			th:first-child {
+				display: block;
+			}
+
+			th:first-child {
+				width: auto;
+			}
+
+			th:first-child span {
+				display: inline;
+				margin-left: 10px;
+			}
+
+
+		}
+	}
+}

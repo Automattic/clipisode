@@ -77,11 +77,7 @@ export default function CompositionPreview( {
 					showVolumeControls
 					clickToPlay
 					doubleClickToFullscreen
-					style={ {
-						width: '100%',
-						maxWidth: `calc(var(--clipisode-player-height, 60vh) * ${ size.width } / ${ size.height })`,
-						aspectRatio: `${ size.width } / ${ size.height }`,
-					} }
+					style={ { width: '100%', height: '100%' } }
 					errorFallback={ ( { error } ) => (
 						<div className="clipisode-player-error" role="alert">
 							<p>Preview could not play: { error.message }</p>

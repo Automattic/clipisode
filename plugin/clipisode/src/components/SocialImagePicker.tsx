@@ -6,6 +6,8 @@ interface SocialImagePickerProps {
 	value: { id: number; url: string } | null;
 	videoRef: React.RefObject< HTMLVideoElement >;
 	hasVideo: boolean;
+	uploading: boolean;
+	setUploading: ( uploading: boolean ) => void;
 	onChange: ( value: { id: number; url: string } | null ) => void;
 }
 
@@ -66,8 +68,9 @@ export default function SocialImagePicker( {
 	videoRef,
 	hasVideo,
 	onChange,
+	uploading,
+	setUploading,
 }: SocialImagePickerProps ) {
-	const [ uploading, setUploading ] = useState( false );
 	const [ progress, setProgress ] = useState( 0 );
 	const [ error, setError ] = useState< string | null >( null );
 	const fileInputRef = useRef< HTMLInputElement >( null );
@@ -101,7 +104,7 @@ export default function SocialImagePicker( {
 				setProgress( 0 );
 			}
 		},
-		[ onChange, value ]
+		[ onChange, value, setUploading ]
 	);
 
 	const handleFileInput = useCallback(
@@ -161,9 +164,7 @@ export default function SocialImagePicker( {
 
 	return (
 		<div>
-			<label className="components-base-control__label">
-				Social Image
-			</label>
+			<span className="components-base-control__label">Social image</span>
 			<p
 				style={ {
 					fontSize: 12,
@@ -171,7 +172,7 @@ export default function SocialImagePicker( {
 					margin: '4px 0 8px',
 				} }
 			>
-				Used for link previews on Facebook, Twitter, LinkedIn, etc.
+				Shown when someone shares the invitation link.
 				{ hasVideo
 					? ' Pause the intro video on the frame you want, then capture it.'
 					: '' }
@@ -183,7 +184,7 @@ export default function SocialImagePicker( {
 						src={ value.url }
 						alt="Social preview"
 						style={ {
-							maxWidth: 300,
+							maxWidth: 'min(100%, 300px)',
 							maxHeight: 200,
 							borderRadius: 4,
 							display: 'block',
@@ -228,7 +229,7 @@ export default function SocialImagePicker( {
 					disabled={ uploading }
 					size="compact"
 				>
-					{ value ? 'Replace Image' : 'Upload Image' }
+					{ value ? 'Replace image' : 'Upload image' }
 				</Button>
 				{ hasVideo && (
 					<Button
@@ -237,7 +238,7 @@ export default function SocialImagePicker( {
 						disabled={ uploading }
 						size="compact"
 					>
-						Capture Current Frame
+						Capture current frame
 					</Button>
 				) }
 				{ value && (

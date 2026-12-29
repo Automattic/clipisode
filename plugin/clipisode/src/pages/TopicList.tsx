@@ -1,6 +1,8 @@
 import { useState, useEffect } from '@wordpress/element';
-import { Button, Spinner } from '@wordpress/components';
+import { Button, Notice, Spinner } from '@wordpress/components';
+import { plus } from '@wordpress/icons';
 import apiFetch from '@wordpress/api-fetch';
+import TopicForm from './TopicForm';
 import type { Topic } from '../types';
 
 interface TopicListProps {
@@ -9,13 +11,19 @@ interface TopicListProps {
 
 export default function TopicList( { navigate }: TopicListProps ) {
 	const [ topics, setTopics ] = useState< Topic[] >( [] );
-	const [ loading, setLoading ] = useState< boolean >( true );
+	const [ loading, setLoading ] = useState( true );
+	const [ error, setError ] = useState( false );
 
-	useEffect( () => {
-		apiFetch( { path: '/clipisode/v1/topics' } )
+	const load = () => {
+		setLoading( true );
+		setError( false );
+		apiFetch< Topic[] >( { path: '/clipisode/v1/topics' } )
 			.then( setTopics )
+			.catch( () => setError( true ) )
 			.finally( () => setLoading( false ) );
-	}, [] );
+	};
+
+	useEffect( load, [] );
 
 	if ( loading ) {
 		return (
@@ -25,29 +33,44 @@ export default function TopicList( { navigate }: TopicListProps ) {
 		);
 	}
 
+	if ( error ) {
+		return (
+			<Notice status="error" isDismissible={ false }>
+				<p>Couldn’t load your topics.</p>
+				<Button variant="secondary" onClick={ load }>
+					Try again
+				</Button>
+			</Notice>
+		);
+	}
+
+	if ( ! topics.length ) {
+		return <TopicForm firstTopic navigate={ navigate } />;
+	}
+
 	return (
 		<>
 			<div className="clipisode-page-header">
-				<h1>Topics</h1>
-				<Button variant="primary" onClick={ () => navigate( 'new' ) }>
-					New Topic
+				<h1>
+					Topics{ ' ' }
+					<span className="clipisode-count">
+						{ topics.length.toLocaleString() }
+					</span>
+				</h1>
+				<Button
+					variant="primary"
+					icon={ plus }
+					onClick={ () => navigate( 'new' ) }
+				>
+					New topic
 				</Button>
 			</div>
-
-			{ topics.length === 0 ? (
-				<div className="clipisode-empty">
-					<p>
-						No topics yet. Create your first one to start collecting
-						replies.
-					</p>
-				</div>
-			) : (
-				<table className="clipisode-table">
+			<div className="clipisode-table-wrap">
+				<table className="clipisode-table clipisode-topics">
 					<thead>
 						<tr>
-							<th>Title</th>
-							<th>Hosted By</th>
-							<th>Invitations</th>
+							<th>Topic</th>
+							<th>Links</th>
 							<th>Clicks</th>
 							<th>Replies</th>
 							<th>Status</th>
@@ -57,25 +80,40 @@ export default function TopicList( { navigate }: TopicListProps ) {
 					<tbody>
 						{ topics.map( ( topic ) => (
 							<tr key={ topic.id }>
-								<td
-									className="clickable"
-									onClick={ () => navigate( topic.id ) }
-								>
-									{ topic.title }
-								</td>
-								<td>{ topic.hosted_by || '—' }</td>
 								<td>
+									<a
+										className="clipisode-topic-title"
+										href={ `#/${ topic.id }` }
+									>
+										{ topic.title }
+									</a>
+									{ topic.hosted_by && (
+										<span className="clipisode-topic-host">
+											Hosted by { topic.hosted_by }
+										</span>
+									) }
+								</td>
+								<td data-label="Links">
 									{ Number(
 										topic.links_count
 									).toLocaleString() }
 								</td>
-								<td>
+								<td data-label="Clicks">
 									{ Number( topic.clicks ).toLocaleString() }
 								</td>
-								<td>
-									{ Number(
-										topic.replies_count
-									).toLocaleString() }
+								<td data-label="Replies">
+									{ Number( topic.replies_count ) > 0 ? (
+										<a
+											href={ `admin.php?page=clipisode-replies&topic_id=${ topic.id }` }
+											aria-label={ `View ${ topic.replies_count } replies to ${ topic.title }` }
+										>
+											{ Number(
+												topic.replies_count
+											).toLocaleString() }
+										</a>
+									) : (
+										'0'
+									) }
 								</td>
 								<td>
 									<span
@@ -84,7 +122,7 @@ export default function TopicList( { navigate }: TopicListProps ) {
 										{ topic.status }
 									</span>
 								</td>
-								<td>
+								<td data-label="Created">
 									{ new Date(
 										topic.created_at
 									).toLocaleDateString() }
@@ -93,7 +131,7 @@ export default function TopicList( { navigate }: TopicListProps ) {
 						) ) }
 					</tbody>
 				</table>
-			) }
+			</div>
 		</>
 	);
 }

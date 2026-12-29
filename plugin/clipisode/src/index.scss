@@ -1,188 +1,107 @@
+@use "topics";
+@use "tables";
+
 #clipisode-root {
+	--clipisode-border: #dcdfe4;
+	--clipisode-muted: #5b6370;
 	max-width: 1200px;
 	margin: 20px 20px 20px 0;
+	color: #1d2327;
 
-	.clipisode-page-header {
+	@media (max-width: 782px) {
+		margin: 14px 10px 14px 0;
+	}
+
+	.clipisode-page-header,
+	.clipisode-section-header,
+	.clipisode-actions,
+	.clipisode-filters {
 		display: flex;
 		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.clipisode-page-header,
+	.clipisode-section-header {
 		justify-content: space-between;
 		margin-bottom: 20px;
-
-		h1 {
-			margin: 0;
-			font-size: 23px;
-			font-weight: 400;
-			line-height: 1.3;
-		}
 	}
 
-	// --- Detail page header ---
-
-	.clipisode-detail-header {
-		margin-bottom: 24px;
-
-		.clipisode-back-link {
-			margin-bottom: 8px;
-		}
-	}
-
-	.clipisode-detail-header-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-
-		h1 {
-			margin: 0;
-			font-size: 23px;
-			font-weight: 400;
-			line-height: 1.3;
-		}
-	}
-
-	.clipisode-detail-header-actions {
-		display: flex;
-		gap: 8px;
-		flex-shrink: 0;
-	}
-
-	// --- Detail page grid ---
-
-	.clipisode-detail-grid {
-		display: grid;
-		grid-template-columns: 1fr 280px;
-		gap: 24px;
-		align-items: start;
-	}
-
-	.clipisode-detail-main {
-		min-width: 0;
-	}
-
-	// --- Sidebar ---
-
-	.clipisode-detail-sidebar {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-
-	.clipisode-sidebar-card {
-		background: #fff;
-		border: 1px solid #c3c4c7;
-		border-radius: 4px;
-		padding: 20px;
-
-		h3 {
-			font-size: 13px;
-			font-weight: 700;
-			text-transform: uppercase;
-			letter-spacing: 0.04em;
-			color: #646970;
-			margin: 0 0 12px;
-		}
-
-		video {
-			width: 100%;
-			border-radius: 4px;
-			background: #1d2327;
-			display: block;
-		}
-	}
-
-	.clipisode-detail-meta {
+	.clipisode-page-header h1,
+	.clipisode-topic-form h1 {
+		font-size: 24px;
+		letter-spacing: -0.02em;
+		font-weight: 600;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
 		margin: 0;
-		font-size: 13px;
-
-		dt {
-			color: #1d2327;
-			font-weight: 700;
-			margin-top: 12px;
-
-			&:first-child {
-				margin-top: 0;
-			}
-		}
-
-		dd {
-			margin: 2px 0 0;
-			color: #50575e;
-
-			a {
-				color: #2271b1;
-				text-decoration: none;
-
-				&:hover {
-					color: #135e96;
-				}
-			}
-		}
 	}
 
-	// --- Stat cards ---
-
-	.clipisode-stats-row {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 12px;
-		margin-bottom: 24px;
-	}
-
-	.clipisode-stat-card {
-		background: #fff;
-		border: 1px solid #c3c4c7;
-		border-radius: 4px;
-		padding: 16px;
-		text-align: center;
-	}
-
-	.clipisode-stat-value {
-		display: block;
-		font-size: 28px;
-		font-weight: 700;
-		color: #1d2327;
-		line-height: 1.2;
-	}
-
-	.clipisode-stat-label {
-		display: block;
+	.clipisode-count {
+		display: inline-block;
 		font-size: 12px;
-		color: #646970;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		margin-top: 4px;
+		font-weight: 500;
+		letter-spacing: normal;
+		vertical-align: middle;
+		padding: 2px 8px;
+		border-radius: 12px;
+		background: #e1e5ec;
+		color: #454e5b;
+		margin-left: 4px;
 	}
-
-	// --- Sections ---
 
 	.clipisode-section {
 		margin-top: 24px;
 
 		h2 {
 			font-size: 16px;
-			font-weight: 700;
+			font-weight: 600;
 			margin: 0;
 		}
 	}
 
-	.clipisode-section-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 12px;
-	}
-
-	.clipisode-empty-section {
+	.clipisode-empty-section,
+	> .clipisode-empty {
 		background: #fff;
-		border: 1px solid #c3c4c7;
-		border-radius: 4px;
-		padding: 8px 24px;
+		border: 1px solid var(--clipisode-border);
+		border-radius: 8px;
+		padding: 24px;
 		text-align: center;
-		color: #646970;
-		font-size: 13px;
+		color: var(--clipisode-muted);
 
 		p {
-			margin: 0;
+			margin: 0 auto;
+			font-size: 14px;
+			max-width: 420px;
+		}
+	}
+
+	> .clipisode-empty {
+		padding: 64px 24px;
+
+		> svg {
+			fill: var(--wp-admin-theme-color);
+		}
+
+		h2 {
+			font-size: 20px;
+			margin: 14px 0 8px;
+		}
+
+		.clipisode-actions {
+			justify-content: center;
+			margin-top: 20px;
+		}
+	}
+
+	.clipisode-table-wrap {
+		overflow: auto;
+		border-radius: 8px;
+		border: 1px solid var(--clipisode-border);
+
+		table.clipisode-table {
+			border: none;
 		}
 	}
 
@@ -190,27 +109,35 @@
 		width: 100%;
 		border-collapse: collapse;
 		background: #fff;
-		border: 1px solid #c3c4c7;
-		border-radius: 4px;
+		border: 1px solid var(--clipisode-border);
 
 		th,
 		td {
-			padding: 10px 12px;
+			padding: 14px 16px;
 			text-align: left;
-			border-bottom: 1px solid #f0f0f1;
+			border-bottom: 1px solid #e9ebee;
+			font-variant-numeric: tabular-nums;
 		}
 
 		th {
-			font-weight: 700;
-			font-size: 12px;
-			color: #646970;
-			text-transform: uppercase;
-			letter-spacing: 0.04em;
-			background: #f6f7f7;
+			font-size: 13px;
+			font-weight: 500;
+			color: #50575e;
+			background: #f9fafb;
+			white-space: nowrap;
 		}
 
 		td {
 			font-size: 13px;
+		}
+
+		a:not(.components-button) {
+			text-decoration: none;
+			color: var(--wp-admin-theme-color);
+
+			&:hover {
+				text-decoration: underline;
+			}
 		}
 
 		tbody tr:last-child td {
@@ -218,107 +145,45 @@
 		}
 
 		tbody tr:hover td {
-			background: #f0f6fc;
+			background: #f6f8fc;
 		}
 
 		tr.clickable {
 			cursor: pointer;
 		}
-
-		.clickable {
-			cursor: pointer;
-			color: #2271b1;
-
-			&:hover {
-				color: #135e96;
-			}
-		}
-	}
-
-	.clipisode-replies-table {
-		.clipisode-reply-name {
-			font-weight: 500;
-			color: #2271b1;
-		}
-
-		tr.clickable:hover .clipisode-reply-name {
-			color: #135e96;
-		}
 	}
 
 	.clipisode-filters {
-		display: flex;
-		gap: 12px;
-		align-items: center;
 		margin-bottom: 16px;
-		flex-wrap: wrap;
-	}
 
-	.clipisode-status-badge {
-		display: inline-block;
-		padding: 2px 8px;
-		border-radius: 3px;
-		font-size: 12px;
-		font-weight: 500;
-		text-transform: capitalize;
-
-		&.approved {
-			background: #d4edda;
-			color: #155724;
-		}
-
-		&.unapproved {
-			background: #fff3cd;
-			color: #856404;
-		}
-
-		&.on_hold {
-			background: #e2e3e5;
-			color: #383d41;
-		}
-
-		&.rejected {
-			background: #f8d7da;
-			color: #721c24;
-		}
-
-		&.open {
-			background: #d4edda;
-			color: #155724;
-		}
-
-		&.closed {
-			background: #f8d7da;
-			color: #721c24;
+		.components-base-control {
+			max-width: 100%;
 		}
 	}
 
 	.clipisode-transcript-preview {
-		max-width: 320px;
+		max-width: 280px;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 
 	.clipisode-back-link {
+		svg {
+			fill: currentColor;
+		}
+
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		margin-bottom: 12px;
+		margin-bottom: 16px;
 		font-size: 13px;
-		color: #2271b1;
-		cursor: pointer;
+		color: var(--wp-admin-theme-color);
 		text-decoration: none;
 
 		&:hover {
-			color: #135e96;
+			text-decoration: underline;
 		}
-	}
-
-	.clipisode-empty {
-		text-align: center;
-		padding: 40px 20px;
-		color: #646970;
 	}
 
 	.clipisode-spinner-wrap {
@@ -378,50 +243,18 @@
 		justify-content: flex-end;
 	}
 
-	// --- Host Suggestions ---
-
-	.clipisode-host-suggestions {
-		position: absolute;
-		z-index: 100;
-		left: 0;
-		right: 0;
-		margin: -1px 0 0;
-		padding: 0;
-		list-style: none;
-		background: #fff;
-		border: 1px solid #8c8f94;
-		border-top: 0;
-		border-radius: 0 0 4px 4px;
-		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-		max-height: 200px;
-		overflow-y: auto;
-
-		li {
-			padding: 8px 12px;
-			font-size: 13px;
-			cursor: pointer;
-			color: #1d2327;
-
-			&:hover {
-				background: #f0f6fc;
-				color: #2271b1;
-			}
-		}
-	}
-
 	// --- Video Uploader ---
 
 	.clipisode-video-uploader {
-		> .components-base-control__label {
-			display: block;
-			margin-bottom: 8px;
-			font-weight: 700;
-			font-size: 11px;
-			text-transform: uppercase;
+		min-width: 0;
+
+		legend {
+			padding: 0;
 		}
 	}
 
 	.clipisode-video-mode-toggle {
+		flex-wrap: wrap;
 		display: flex;
 		gap: 16px;
 		margin-bottom: 12px;
@@ -445,6 +278,10 @@
 	}
 
 	.clipisode-video-dropzone {
+		width: 100%;
+		background: #fff;
+		font: inherit;
+		fill: #646970;
 		border: 2px dashed #c3c4c7;
 		border-radius: 4px;
 		padding: 32px;
@@ -460,21 +297,18 @@
 			background: #f0f6fc;
 		}
 
-		&.busy {
+		&:disabled {
 			cursor: default;
 			pointer-events: none;
 			opacity: 0.8;
 		}
 	}
 
-	.clipisode-dropzone-icon {
-		margin-bottom: 8px;
-	}
-
 	.clipisode-dropzone-text {
+		display: block;
 		font-size: 14px;
-		color: #1e1e1e;
-		margin-bottom: 4px;
+		color: var(--wp-admin-theme-color);
+		margin: 8px 0 4px;
 	}
 
 	.clipisode-dropzone-hint {
@@ -488,32 +322,24 @@
 		align-items: center;
 		gap: 8px;
 
+		progress {
+			width: min(100%, 300px);
+			accent-color: var(--wp-admin-theme-color);
+		}
+
 		span {
 			font-size: 13px;
 			color: #646970;
 		}
 	}
 
-	.clipisode-progress-bar {
-		width: 100%;
-		max-width: 300px;
-		height: 6px;
-		background: #dcdcde;
-		border-radius: 3px;
-		overflow: hidden;
-	}
-
-	.clipisode-progress-fill {
-		height: 100%;
-		background: #2271b1;
-		transition: width 0.3s;
-	}
-
 	.clipisode-video-url-input {
 		display: flex;
+		align-items: center;
 		gap: 8px;
 
 		input {
+			min-width: 0;
 			flex: 1;
 		}
 	}
@@ -540,6 +366,7 @@
 	}
 
 	.clipisode-media-picker-card {
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -646,6 +473,18 @@
 }
 
 // --- Reply modal (portaled outside #clipisode-root) ---
+@media (max-width: 700px) {
+	.clipisode-modal-body {
+		flex-direction: column;
+	}
+
+	.clipisode-modal-body .clipisode-modal-video video {
+		margin: 0 auto;
+		max-width: 100%;
+		max-height: 36dvh;
+	}
+}
+
 .clipisode-modal-body {
 	display: flex;
 	gap: 20px;
@@ -664,6 +503,8 @@
 }
 
 .clipisode-modal-info {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	flex: 1;
 	display: flex;
 	flex-direction: column;
@@ -699,6 +540,7 @@
 
 .clipisode-modal-actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	justify-content: flex-end;
 	padding-top: 8px;
@@ -754,40 +596,6 @@
 	flex-wrap: wrap;
 	gap: 6px;
 	align-items: center;
-}
-
-.clipisode-slug-btn {
-	background: none;
-	border: none;
-	border-bottom: 1px dashed #8c8f94;
-	padding: 0;
-	cursor: pointer;
-	font: inherit;
-	color: inherit;
-
-	&:hover {
-		border-bottom-color: #2271b1;
-		color: #2271b1;
-	}
-}
-
-.clipisode-slug-edit {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	flex-wrap: wrap;
-
-	input {
-		width: 100px;
-		font: inherit;
-		padding: 2px 6px;
-	}
-}
-
-.clipisode-slug-error {
-	color: #d63638;
-	font-size: 12px;
-	width: 100%;
 }
 
 #clipisode-root:has(.clipisode-studio) {
@@ -910,16 +718,10 @@
 		letter-spacing: 0;
 	}
 	.clipisode-composition-stage {
-		--clipisode-player-height: min(29vh, 310px);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 24px;
-		box-sizing: border-box;
+		overflow: hidden;
 		background: #222832;
 		border-radius: 8px;
-		min-height: 250px;
-		height: min(36vh, 380px);
+		height: clamp(280px, 40vh, 450px);
 		box-shadow: inset 0 0 0 1px #ffffff0d;
 	}
 	.clipisode-composition-caption {
@@ -1217,6 +1019,9 @@
 			font-size: 14px;
 			margin-top: 0;
 		}
+		.clipisode-section > .components-notice {
+			margin: 16px 0;
+		}
 		.clipisode-section > .components-button {
 			width: 100%;
 			justify-content: center;
@@ -1371,9 +1176,6 @@
 		.clipisode-studio-monitor {
 			padding: 14px;
 		}
-		.clipisode-composition-stage {
-			padding: 12px;
-		}
 		.clipisode-studio-save span {
 			display: none;
 		}
@@ -1414,8 +1216,35 @@
 			border: 0;
 			border-top: 1px solid var(--studio-border);
 		}
-		.clipisode-composition-stage {
-			min-height: 240px;
-		}
+	}
+}
+
+.clipisode-status-badge {
+	display: inline-block;
+	padding: 3px 9px;
+	border-radius: 12px;
+	font-size: 12px;
+	line-height: 1.4;
+	font-weight: 500;
+	text-transform: capitalize;
+	white-space: nowrap;
+	color: #465261;
+	background: #edf0f3;
+
+	&.approved,
+	&.active,
+	&.open {
+		background: #e2f5eb;
+		color: #146341;
+	}
+
+	&.unapproved {
+		background: #fff2cf;
+		color: #794a09;
+	}
+
+	&.rejected {
+		background: #fce9e9;
+		color: #952729;
 	}
 }
